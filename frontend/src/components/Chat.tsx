@@ -14,6 +14,14 @@ interface Message {
   streaming?: boolean;
 }
 
+// crypto.randomUUID only exists on secure origins (https or localhost), so it is
+// undefined when the app is opened as http://0.0.0.0:8000 or via a LAN IP.
+function newId(): string {
+  return typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+    ? crypto.randomUUID()
+    : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
 const SUGGESTIONS = [
   "Which of these jobs am I the strongest fit for, and why?",
   "What skills am I missing for Job #1?",
@@ -69,8 +77,8 @@ export function Chat({ enabled, pending, onPendingConsumed }: { enabled: boolean
     const q = question.trim();
     if (!q || streaming) return;
     const history: ChatTurn[] = messages.filter((m) => !m.error).map((m) => ({ role: m.role, content: m.content }));
-    const userId = crypto.randomUUID();
-    let assistantId: string = crypto.randomUUID();
+    const userId = newId();
+    let assistantId = newId();
     setMessages((ms) => [...ms, { id: userId, role: "user", content: q }, { id: assistantId, role: "assistant", content: "", streaming: true }]);
     setInput("");
     setStreaming(true);
