@@ -57,8 +57,9 @@ export function Chat({ enabled, pending, onPendingConsumed }: { enabled: boolean
       void ask(pending);
       onPendingConsumed();
     }
+    // re-run when streaming ends so a click made mid-answer isn't lost
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pending, enabled]);
+  }, [pending, enabled, streaming]);
 
   function patch(id: string, update: Partial<Message> | ((m: Message) => Partial<Message>)) {
     setMessages((ms) => ms.map((m) => (m.id === id ? { ...m, ...(typeof update === "function" ? update(m) : update) } : m)));
