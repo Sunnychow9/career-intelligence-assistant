@@ -49,7 +49,23 @@ function SourceList({ sources }: { sources: Source[] }) {
   );
 }
 
-export function Chat({ enabled, pending, onPendingConsumed }: { enabled: boolean; pending: string | null; onPendingConsumed: () => void }) {
+interface ChatProps {
+  enabled: boolean;
+  focusLabel: string | null; // e.g. "Job #2" when the user clicked a fit card
+  pending: string | null;
+  onPendingConsumed: () => void;
+}
+
+function focusedSuggestions(label: string): string[] {
+  return [
+    `What skills am I missing for ${label}?`,
+    `How does my experience align with ${label}?`,
+    `Rewrite my top resume bullet to better match ${label}.`,
+    `What interview questions should I prepare for ${label}?`,
+  ];
+}
+
+export function Chat({ enabled, focusLabel, pending, onPendingConsumed }: ChatProps) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [streaming, setStreaming] = useState(false);
@@ -76,6 +92,7 @@ export function Chat({ enabled, pending, onPendingConsumed }: { enabled: boolean
   async function ask(question: string) {
     const q = question.trim();
     if (!q || streaming) return;
+    const sendAs = focusLabel && !/\b(job|role|posting|position)\s*#?\s*\d+/i.test(q) ? `${q} (about ${focusLabel})` : q;
     const history: ChatTurn[] = messages.filter((m) => !m.error).map((m) => ({ role: m.role, content: m.content }));
     const userId = newId();
     let assistantId = newId();
@@ -85,7 +102,7 @@ export function Chat({ enabled, pending, onPendingConsumed }: { enabled: boolean
     abort.current = new AbortController();
     try {
       await streamChat(
-        q,
+        sendAs,
         history,
         (e) => {
           if (e.event === "meta") {
@@ -127,7 +144,7 @@ export function Chat({ enabled, pending, onPendingConsumed }: { enabled: boolean
             <h3>Ask anything about your fit</h3>
             <p className="muted">{enabled ? "Try one of these:" : "Add your resume and a job posting (or load the samples) to start."}</p>
             <div className="suggestions">
-              {SUGGESTIONS.map((s) => (
+              {(focusLabel ? focusedSuggestions(focusLabel) : SUGGESTIONS).map((s) => (
                 <button key={s} disabled={!enabled} onClick={() => ask(s)}>
                   {s}
                 </button>
@@ -187,7 +204,13 @@ export function Chat({ enabled, pending, onPendingConsumed }: { enabled: boolean
               void ask(input);
             }
           }}
-          placeholder={enabled ? "Ask about skill gaps, a specific job (e.g. “Job #2”), or interview prep…" : "Add documents first"}
+          placeholder={
+            !enabled
+              ? "Add documents first"
+              : focusLabel
+                ? `Ask about ${focusLabel} (click its card again to ask about all jobs)…`
+                : "Ask about skill gaps, a specific job (e.g. “Job #2”), or interview prep…"
+          }
           disabled={!enabled}
           rows={1}
           maxLength={1000}

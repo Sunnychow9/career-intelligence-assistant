@@ -28,13 +28,28 @@ function Chips({ items, tone }: { items: string[]; tone: "match" | "miss" | "sof
   );
 }
 
-export function FitCards({ reports, onAsk }: { reports: FitReport[]; onAsk: (q: string) => void }) {
+interface Props {
+  reports: FitReport[];
+  selectedId: string | null;
+  onSelect: (jobId: string | null) => void;
+  onAsk: (q: string) => void;
+}
+
+export function FitCards({ reports, selectedId, onSelect, onAsk }: Props) {
   if (!reports.length) return null;
   const best = Math.max(...reports.map((r) => r.score));
   return (
     <div className="fit-row">
       {reports.map((r) => (
-        <article key={r.job_id} className={`fit-card ${r.score === best ? "best" : ""}`}>
+        <article
+          key={r.job_id}
+          className={`fit-card ${r.job_id === selectedId ? "selected" : ""}`}
+          onClick={() => onSelect(r.job_id === selectedId ? null : r.job_id)}
+          role="button"
+          tabIndex={0}
+          aria-pressed={r.job_id === selectedId}
+          title={r.job_id === selectedId ? "Click to stop focusing the chat on this job" : "Click to focus the chat on this job"}
+        >
           <header>
             <ScoreRing score={r.score} />
             <div>
@@ -68,7 +83,7 @@ export function FitCards({ reports, onAsk }: { reports: FitReport[]; onAsk: (q: 
               </>
             )}
           </dl>
-          <footer>
+          <footer onClick={(e) => e.stopPropagation()}>
             <button className="link-btn" onClick={() => onAsk(`How can I close my skill gaps for ${r.job_label}?`)}>
               Close the gaps →
             </button>

@@ -10,6 +10,7 @@ export default function App() {
   const [fit, setFit] = useState<FitReport[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState<string | null>(null);
+  const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
     const [docs, reports, h] = await Promise.all([api.documents(), api.fit(), api.health()]);
@@ -27,6 +28,9 @@ export default function App() {
     const t = setTimeout(() => setError(null), 6000);
     return () => clearTimeout(t);
   }, [error]);
+
+  // drop the selection if that job was removed
+  const selectedJob = fit.find((r) => r.job_id === selectedJobId) ?? null;
 
   const hasResume = documents.some((d) => d.kind === "resume");
   const hasJobs = documents.some((d) => d.kind === "job");
@@ -53,7 +57,7 @@ export default function App() {
         <DocumentPanel documents={documents} onChange={refresh} onError={setError} />
         <div className="workspace">
           {hasResume && hasJobs ? (
-            <FitCards reports={fit} onAsk={setPending} />
+            <FitCards reports={fit} selectedId={selectedJob?.job_id ?? null} onSelect={setSelectedJobId} onAsk={setPending} />
           ) : (
             <div className="hint-card">
               <strong>Step {hasResume ? 2 : 1} of 2:</strong>{" "}
@@ -61,7 +65,12 @@ export default function App() {
               <em>Load sample resume + 3 jobs</em> to try it instantly.
             </div>
           )}
-          <Chat enabled={documents.length > 0} pending={pending} onPendingConsumed={() => setPending(null)} />
+          <Chat
+            enabled={documents.length > 0}
+            focusLabel={selectedJob?.job_label ?? null}
+            pending={pending}
+            onPendingConsumed={() => setPending(null)}
+          />
         </div>
       </main>
 
