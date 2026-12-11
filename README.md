@@ -25,7 +25,7 @@ Each job gets a deterministic fit score (matched and missing required skills, ni
 ```bash
 cp .env.example .env          # add ANTHROPIC_API_KEY (optional, see below)
 docker compose up --build
-# open http://localhost:8000 and click "Load sample resume + 3 jobs"
+# open http://localhost:8000 (use localhost, not 0.0.0.0) and click "Load sample resume + 3 jobs"
 ```
 
 ### Option B: run locally
@@ -199,7 +199,7 @@ Resumes and job posts are short and strongly structured, and the structure *is* 
 
 - I used **Claude Code** as a pair programmer. I chose the option and agreed on a short plan first (backend → UI → tests/packaging → docs), then had it generate code module by module against that plan rather than asking for "the whole app" at once.
 - The design decisions above (deterministic scoring, separate resume/job retrieval budgets, local embeddings, no framework, offline mode) were decided up front and given to the assistant as constraints.
-- Generated code was run, not trusted: tests and lint on every step, plus the app driven in a real browser. That browser run caught a real bug (a React effect accidentally returned the Promise from `scrollIntoView`, which crashed the chat) that unit tests didn't.
+- Generated code was run, not trusted: tests and lint on every step, plus the app driven in a real browser. Browser testing caught two real bugs that unit tests didn't: a React effect that accidentally returned the Promise from `scrollIntoView` (which crashed the chat), and `crypto.randomUUID` being unavailable when the app was opened over plain http on `0.0.0.0` (a non-secure origin), which made every chat button fail. Both are fixed; the second now has a fallback ID generator.
 - **Repeatability**: `CLAUDE.md` in the repo holds the conventions (where logic lives, test-first, no new dependencies without a reason, no secrets in logs), so any future AI session starts from the same rules.
 
 **Do's**: give the assistant a plan and constraints; work in small, reviewable steps; make it write tests that encode intent; run everything; keep a conventions file.
