@@ -2,11 +2,18 @@
 
 Upload a resume and a few job postings, see an instant fit score for each job, then chat about skill gaps, experience alignment and interview prep. Every answer cites the resume or job excerpt it came from.
 
-![Overview](docs/screenshots/overview.png)
+![Overview: fit cards for three jobs](docs/screenshots/overview.png)
 
-| Fit cards + chat with sources | |
-|---|---|
-| ![Chat](docs/screenshots/chat-offline.png) | Each job gets a deterministic fit score (matched / missing required skills, nice-to-haves, years of experience). Questions like *"What am I missing for Job #2?"* are routed to that job, answered by Claude with inline citations like `[Resume]` / `[Job #2]`, and the retrieved excerpts are shown under the answer. Thumbs up/down feed the quality metrics. |
+**A live answer from Claude, with citations back to the resume and jobs**
+
+![Chat answer from Claude](docs/screenshots/chat-claude.png)
+
+Each job gets a deterministic fit score (matched and missing required skills, nice-to-haves, years of experience). Click a job card to focus the chat on that job. Questions like *"What am I missing for Job #2?"* are routed to that job, Claude answers with inline citations like `[Resume]` and `[Job #2]`, and the retrieved excerpts appear under each answer. Thumbs up and down feed the quality metrics.
+
+<details><summary>Empty state (first run)</summary>
+
+![Empty state](docs/screenshots/empty-state.png)
+</details>
 
 > Option chosen: **#4 Career Intelligence Assistant.** It has a clear user, small but structured documents, and a natural split between what should be computed (scores) and what should be generated (advice).
 
